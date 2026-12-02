@@ -116,6 +116,9 @@ await runBars({
       cycle: number,
       useReserve: boolean,
     ): boolean => {
+      // No fresh grid/pacer position in the last 20 bars: it could only be
+      // flattened at the end, paying fees for almost no holding time.
+      if ((kind === 'grid-buy' || kind === 'pacer-buy') && bar > 1420) return false;
       if (desired < MIN_NOTIONAL || hasPending(kind)) return false;
       const weightRoom = state.weightRoom(symbol) - (spentBySymbol.get(symbol) ?? 0n);
       let amount = minBig(desired, weightRoom);
